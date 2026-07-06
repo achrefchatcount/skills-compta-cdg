@@ -63,6 +63,14 @@ from .immobilisations import (
     valeur_nette_comptable,
 )
 from .joins import detecter_cles_jointure
+from .juridique import (
+    AlerteDelaiPaiement,
+    audit_conformite_paiements,
+    categorie_entreprise,
+    penalites_retard,
+    seuils_sociaux_applicables,
+    verifier_delai_paiement,
+)
 from .metrics import (
     balance_agee,
     bfr,
@@ -204,4 +212,11 @@ __all__ = [
     "rolling_forecast",
     "budget_vers_df",
     "kpi_dashboard",
+    # juridique
+    "AlerteDelaiPaiement",
+    "verifier_delai_paiement",
+    "penalites_retard",
+    "seuils_sociaux_applicables",
+    "categorie_entreprise",
+    "audit_conformite_paiements",
 ]

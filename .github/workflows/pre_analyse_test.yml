@@ -1,0 +1,22 @@
+name: Test pre_analyse pipeline
+
+on:
+  push:
+    paths:
+      - "tools/pre_analyse.py"
+      - "shared/fr_finance/cleaning.py"
+
+jobs:
+  test-pipeline:
+    name: Test pipeline de réduction tokens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Test pre_analyse avec CSV exemple
+        run: |
+          printf "ref_client;montant_ttc;date_echeance;montant_paye\nCLI001;1200.50;15/06/2024;0.00\nCLI002;850.00;01/06/2024;850.00\n" > /tmp/test.csv
+          python tools/pre_analyse.py /tmp/test.csv

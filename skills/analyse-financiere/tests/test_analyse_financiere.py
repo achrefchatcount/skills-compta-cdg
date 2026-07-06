@@ -14,6 +14,7 @@ from shared.fr_finance.analyse_financiere import (  # noqa: E402
     capacite_remboursement,
     delai_paiement_clients,
     delai_paiement_fournisseurs,
+    interprete_ratio,
     marge_ebitda,
     marge_nette,
     ratio_autonomie_financiere,
@@ -22,6 +23,7 @@ from shared.fr_finance.analyse_financiere import (  # noqa: E402
     ratio_liquidite_immediate,
     ratio_liquidite_rapide,
     roa,
+    roce,
     roe,
     rotation_stocks,
     tableau_ratios,
@@ -111,3 +113,96 @@ class TestTableauRatios:
         assert "liquidite_courante" in noms
         assert "roe" in noms
         assert "marge_nette" in noms
+
+
+class TestCouvertureManquante:
+    """Tests additionnels pour monter la couverture à 90%+."""
+
+    def test_liquidite_immediate_denominateur_zero(self) -> None:
+        with pytest.raises(ValueError):
+            ratio_liquidite_immediate(80_000, 0)
+
+    def test_liquidite_rapide_denominateur_zero(self) -> None:
+        with pytest.raises(ValueError):
+            ratio_liquidite_rapide(500_000, 100_000, 0)
+
+    def test_autonomie_financiere_passif_zero(self) -> None:
+        with pytest.raises(ValueError):
+            ratio_autonomie_financiere(800_000, 0)
+
+    def test_endettement_cp_zero(self) -> None:
+        with pytest.raises(ValueError):
+            ratio_endettement(400_000, 0)
+
+    def test_capacite_remboursement_caf_zero(self) -> None:
+        with pytest.raises(ValueError):
+            capacite_remboursement(600_000, 0)
+
+    def test_roe_cp_zero(self) -> None:
+        with pytest.raises(ValueError):
+            roe(120_000, 0)
+
+    def test_roa_actif_zero(self) -> None:
+        with pytest.raises(ValueError):
+            roa(120_000, 0)
+
+    def test_roce_capital_employe_zero(self) -> None:
+        with pytest.raises(ValueError):
+            roce(180_000, 0, 0)
+
+    def test_marge_nette_ca_zero(self) -> None:
+        with pytest.raises(ValueError):
+            marge_nette(120_000, 0)
+
+    def test_marge_ebitda_ca_zero(self) -> None:
+        with pytest.raises(ValueError):
+            marge_ebitda(250_000, 0)
+
+    def test_rotation_stocks_stock_zero(self) -> None:
+        with pytest.raises(ValueError):
+            rotation_stocks(1_200_000, 0)
+
+    def test_delai_clients_ca_zero(self) -> None:
+        with pytest.raises(ValueError):
+            delai_paiement_clients(200_000, 0)
+
+    def test_delai_fournisseurs_achats_zero(self) -> None:
+        with pytest.raises(ValueError):
+            delai_paiement_fournisseurs(100_000, 0)
+
+    def test_interprete_ratio_liquidite_bonne(self) -> None:
+        r = interprete_ratio("liquidite_courante", 1.8)
+        assert "Bonne" in r
+
+    def test_interprete_ratio_liquidite_limite(self) -> None:
+        r = interprete_ratio("liquidite_courante", 1.1)
+        assert "limite" in r.lower() or "⚠" in r
+
+    def test_interprete_ratio_liquidite_risque(self) -> None:
+        r = interprete_ratio("liquidite_courante", 0.7)
+        assert "Risque" in r or "✗" in r
+
+    def test_interprete_ratio_autonomie_tres_autonome(self) -> None:
+        r = interprete_ratio("autonomie_financiere", 0.6)
+        assert "autonome" in r.lower() or "✓" in r
+
+    def test_interprete_ratio_endettement_faible(self) -> None:
+        r = interprete_ratio("endettement", 0.6)
+        assert "Faible" in r or "✓" in r
+
+    def test_interprete_ratio_roe_elevee(self) -> None:
+        r = interprete_ratio("roe", 0.20)
+        assert "élevée" in r.lower() or "✓" in r
+
+    def test_interprete_ratio_inconnu(self) -> None:
+        r = interprete_ratio("ratio_inexistant", 0.5)
+        assert "ratio_inexistant" in r
+
+    def test_tableau_ratios_cles_manquantes(self) -> None:
+        """Tableau doit gérer les dicts vides sans erreur."""
+        ratios = tableau_ratios({}, {})
+        assert isinstance(ratios, list)
+
+    def test_roce_positif(self) -> None:
+        r = roce(180_000, 800_000, 400_000)
+        assert abs(r - round(180_000 / 1_200_000, 4)) < 1e-9

@@ -51,7 +51,7 @@ package-skill = "tools.package_skill:main"
 packages = ["shared", "skills", "tools"]
 
 [tool.pytest.ini_options]
-testpaths = ["skills/controle-gestion-compta/tests", "skills/tva-france/tests", "skills/immobilisations/tests", "skills/tresorerie/tests", "skills/consolidation/tests", "skills/paie-france/tests", "skills/analyse-financiere/tests", "skills/rh-france/tests", "skills/budget-previsions/tests"]
+testpaths = ["skills/controle-gestion-compta/tests", "skills/tva-france/tests", "skills/immobilisations/tests", "skills/tresorerie/tests", "skills/consolidation/tests", "skills/paie-france/tests", "skills/analyse-financiere/tests", "skills/rh-france/tests", "skills/budget-previsions/tests", "skills/juridique-france/tests"]
 addopts = "--tb=short -v --cov=shared --cov-report=term-missing"
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
