@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>{{ titre | default("Rapport financier") }}</title>
+<style>
+  /* ── Page A4 ── */
+  @page {
+    size: A4;
+    margin: 12mm 14mm 14mm 14mm;
+    @bottom-center {
+      content: "Page " counter(page) " / " counter(pages);
+      font-size: 9pt;
+      color: #888;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 10pt;
+    color: #222;
+    line-height: 1.45;
+  }
+  /* ── En-tête ── */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #2563EB;
+    padding-bottom: 6px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: 16pt; color: #1E3A8A; }
+  header .meta { font-size: 8pt; color: #555; text-align: right; }
+  /* ── Sections ── */
+  section { margin-bottom: 20px; }
+  h2 {
+    font-size: 11pt;
+    color: #1E3A8A;
+    border-left: 4px solid #2563EB;
+    padding-left: 8px;
+    margin-bottom: 10px;
+  }
+  h3 { font-size: 10pt; color: #334155; margin-bottom: 6px; }
+  /* ── Tableaux ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin-bottom: 12px;
+  }
+  thead tr { background-color: #1E3A8A; color: #fff; }
+  thead th { padding: 5px 8px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background-color: #F1F5F9; }
+  tbody td { padding: 4px 8px; border-bottom: 1px solid #E2E8F0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.alerte { color: #DC2626; font-weight: 600; }
+  td.favorable { color: #16A34A; font-weight: 600; }
+  /* ── KPI cards ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi-card {
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: #F8FAFC;
+  }
+  .kpi-card .label { font-size: 8pt; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-card .value { font-size: 14pt; font-weight: 700; color: #1E3A8A; }
+  .kpi-card .sub   { font-size: 8pt; color: #94A3B8; }
+  /* ── Graphiques SVG ── */
+  .chart-container { margin-bottom: 16px; }
+  .chart-container svg { display: block; max-width: 100%; }
+  /* ── Alerte banner ── */
+  .alerte-banner {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-left: 4px solid #DC2626;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font-size: 9pt;
+    color: #991B1B;
+  }
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid #CBD5E1;
+    padding-top: 6px;
+    font-size: 7.5pt;
+    color: #94A3B8;
+    display: flex;
+    justify-content: space-between;
+  }
+  /* ── Page break ── */
+  .page-break { page-break-after: always; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>{{ titre | default("Rapport de Contrôle de Gestion") }}</h1>
+    <div style="font-size:9pt;color:#475569;margin-top:3px;">
+      Période : {{ periode | default("N/A") }} &nbsp;|&nbsp; Entité : {{ entite | default("—") }}
+    </div>
+  </div>
+  <div class="meta">
+    Établi le {{ date_rapport | default("") }}<br>
+    <span style="color:#DC2626;font-weight:600;">Confidentiel</span><br>
+    À valider par un expert-comptable
+  </div>
+</header>
+
+<!-- ── KPI Principaux ── -->
+<section>
+  <h2>Indicateurs clés</h2>
+  <div class="kpi-grid">
+    {% for kpi in kpis | default([]) %}
+    <div class="kpi-card">
+      <div class="label">{{ kpi.label }}</div>
+      <div class="value">{{ kpi.value }}</div>
+      {% if kpi.sub %}<div class="sub">{{ kpi.sub }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ── Alertes ── -->
+{% if alertes | default([]) %}
+<section>
+  <h2>Alertes</h2>
+  {% for alerte in alertes %}
+  <div class="alerte-banner">⚠ {{ alerte }}</div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<!-- ── Balance âgée (SVG inline) ── -->
+<section>
+  <h2>Balance âgée des créances</h2>
+  <div class="chart-container">
+    <!--
+      Insérer ici le SVG généré dynamiquement.
+      Exemple de structure minimale :
+      <svg viewBox="0 0 500 150" xmlns="http://www.w3.org/2000/svg">
+        <!-- barres générées par le script Python -->
+      </svg>
+    -->
+    {{ chart_balance_agee | default("") }}
+  </div>
+  {{ table_balance_agee | default("") }}
+</section>
+
+<!-- ── Tableau de marges ── -->
+<section>
+  <h2>Analyse des marges</h2>
+  {{ table_marges | default("") }}
+</section>
+
+<!-- ── SIG ── -->
+<section>
+  <h2>Soldes Intermédiaires de Gestion</h2>
+  {{ table_sig | default("") }}
+</section>
+
+<!-- ── Méthode ── -->
+<section>
+  <h2>Méthode et hypothèses</h2>
+  <p style="font-size:8.5pt;color:#475569;">{{ methode | default("Données issues du fichier fourni. Calculs selon le PCG (Plan Comptable Général).") }}</p>
+</section>
+
+<footer>
+  <span>{{ entite | default("") }} — Rapport généré par Skills Compta CDG (Binomial)</span>
+  <span>Ce document ne remplace pas la validation d'un expert-comptable.</span>
+</footer>
+
+</body>
+</html>
